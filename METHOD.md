@@ -1,6 +1,6 @@
 # Method
 
-Built October 3, 2026, with the same pipeline as the [Houston Inequality Map](https://github.com/cristobalnramirez-ship-it/houston-inequality-map). Shared measures use the same definitions, and where possible the same color scales, so the two maps can be compared directly. Raw downloads go in `data/raw/`, which is not committed; `scripts/download_sources.sh` lists them.
+Built October 3, 2026, with the same pipeline as the [Houston Inequality Map](https://github.com/cristobalnramirez/houston-inequality-map). Shared measures use the same definitions, and where possible the same color scales, so the two maps can be compared directly. Raw downloads go in `data/raw/`, which is not committed; `scripts/download_sources.sh` lists them.
 
 ## Census (by tract and ZIP)
 

@@ -1,5 +1,7 @@
 # Brownsville Inequality Map
 
+**Live map:** https://cristobalnramirez.github.io/brownsville-inequality-map/
+
 An interactive map of housing and capital in Brownsville and Cameron County, Texas, built from public records. It shows:
 
 - who owns single-family homes (companies, absentee and out-of-state owners, homes not claimed as anyone's residence);
@@ -7,7 +9,7 @@ An interactive map of housing and capital in Brownsville and Cameron County, Tex
 - how fast home values and rents are moving;
 - who lives where.
 
-It is the companion to the [Houston Inequality Map](https://github.com/cristobalnramirez-ship-it/houston-inequality-map) and uses the same pipeline and definitions, so the two can be compared.
+It is the companion to the [Houston Inequality Map](https://github.com/cristobalnramirez/houston-inequality-map) and uses the same pipeline and definitions, so the two can be compared.
 
 ## Run it
 
