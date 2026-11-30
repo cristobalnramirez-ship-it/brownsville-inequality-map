@@ -1,0 +1,51 @@
+# Brownsville Inequality Map
+
+An interactive map of housing and capital in Brownsville and Cameron County, Texas, built from public records. It shows:
+
+- who owns single-family homes (companies, absentee and out-of-state owners, homes not claimed as anyone's residence);
+- who gets home-purchase mortgages;
+- how fast home values and rents are moving;
+- who lives where.
+
+It is the companion to the [Houston Inequality Map](https://github.com/cristobalnramirez-ship-it/houston-inequality-map) and uses the same pipeline and definitions, so the two can be compared.
+
+## Run it
+
+```bash
+python -m http.server 8000   # then open http://localhost:8000
+```
+
+It deploys as-is to any static host (GitHub Pages: Settings → Pages → deploy from the `main` branch, root folder).
+
+## Layers
+
+| Layer | Geography | Source | Vintage |
+|---|---|---|---|
+| Median household income (poverty, tenure and rent burden on click) | census tract | Census ACS 5-year via [Census Reporter](https://censusreporter.org) | 2020–24 |
+| Hispanic or Latino share (full breakdown on click) | census tract | Census ACS 5-year | 2020–24 |
+| Who owns the homes: company-owned, no homestead exemption, out-of-state owners, recent buyers that are companies | census tract | Cameron Appraisal District parcel export | Sept 2026 |
+| Prices and rents: home-value and rent change, typical values, value-to-income, rent burden, renter share | ZIP | [Zillow Research](https://www.zillow.com/research/data/) ZHVI/ZORI; Census ACS | through Aug 2026 |
+| Mortgage lending: investor share, denial rate, Hispanic borrower share | census tract | [CFPB HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/) | 2023–25 |
+
+Method, definitions, countywide figures and limits are in [METHOD.md](METHOD.md).
+
+There is no historical narrative or timeline yet. Brownsville had no 1930s HOLC map, so the Houston map's redlining frame does not carry over.
+
+## Rebuild the data
+
+```bash
+bash scripts/download_sources.sh           # fetches raw inputs into data/raw/ (some steps are manual; see the script)
+python scripts/build_census.py
+python scripts/capital/build_hmda_tracts.py --csv data/raw/hmda_48061.csv --tracts data/census/tracts.geojson --out data/capital/hmda_tracts.geojson
+python scripts/capital/build_ownership.py --source cameron --input data/raw/cameron_parcels_public.zip \
+       --areas data/census/tracts.geojson --area-id tract_id --out data/capital/ownership_tract.json --label "Cameron CAD parcel export, Sept 2026"
+python scripts/capital/build_ownership.py --source cameron --input data/raw/cameron_parcels_public.zip \
+       --areas data/capital/zcta_cameron.geojson --area-id zip --out data/capital/ownership_zip.json --label "Cameron CAD parcel export, Sept 2026"
+python scripts/build_capital_flow.py --zhvi PATH/Zip_zhvi_....csv --zori PATH/Zip_zori_....csv   # without arguments it uses the committed extracts
+```
+
+Requires Python 3.9+, `shapely`, `pyshp` and `pyproj`.
+
+## Credits and license
+
+Basemap © OpenStreetMap contributors © CARTO. Census and HMDA data are U.S. government works. Appraisal records are public information from the Cameron Appraisal District, distributed without warranty. Zillow data © Zillow Research, used under its terms. Built with Leaflet and chroma.js.

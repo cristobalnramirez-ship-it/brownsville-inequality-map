@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brownsville Inequality Map — Housing and Capital in Cameron County</title>
+  <meta name="description" content="Who owns the homes, who gets mortgages, and how fast prices are rising in Brownsville and Cameron County, Texas, from public records.">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/chroma-js@2.4.2/chroma.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header">
+    <div class="header-left">
+      <button id="sidebar-toggle" class="hamburger" aria-label="Toggle layers panel">
+        <span></span><span></span><span></span>
+      </button>
+      <h1>Brownsville Inequality Map</h1>
+    </div>
+    <div class="header-right">
+      <span class="subtitle">Housing and capital in Cameron County, Texas</span>
+    </div>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header"><h2>Map Layers</h2></div>
+    <div class="sidebar-content">
+
+      <div class="layer-group" id="group-income">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-income" data-layer="income">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Median Household Income</span>
+        </label>
+        <div class="layer-legend" id="legend-income">
+          <div class="legend-gradient" id="income-gradient"></div>
+          <div class="legend-range"><span>$15K</span><span>$120K+</span></div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> No data (unreliable or no residents)</div>
+          <p class="legend-note">Census ACS 2020–24 5-year estimates, by tract. Click a tract for poverty and rent burden.</p>
+        </div>
+      </div>
+
+      <div class="layer-group" id="group-race">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-race" data-layer="race">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Hispanic or Latino Share</span>
+        </label>
+        <div class="layer-legend" id="legend-race">
+          <div class="legend-gradient" id="race-gradient"></div>
+          <div class="legend-range"><span>50% or less</span><span>100%</span></div>
+          <p class="legend-note">Share of residents who are Hispanic or Latino, Census ACS 2020–24, by tract. Click a tract for the full breakdown.</p>
+        </div>
+      </div>
+
+      <div class="layer-group capital-flow-group" id="group-owners">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-owners" data-layer="owners">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Who Owns the Homes (by tract)</span>
+        </label>
+        <div class="layer-legend" id="legend-owners">
+          <div class="capital-selector">
+            <label for="owners-indicator-select" class="capital-select-label">Show</label>
+            <select id="owners-indicator-select" class="capital-select"></select>
+          </div>
+          <div class="legend-gradient" id="owners-gradient"></div>
+          <div class="legend-range"><span id="owners-range-min"></span><span id="owners-range-max"></span></div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> Fewer than 50 homes</div>
+          <p class="legend-note" id="owners-indicator-desc"></p>
+        </div>
+      </div>
+
+      <div class="layer-group capital-flow-group" id="group-capital">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-capital" data-layer="capital">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Prices and Rents (by ZIP)</span>
+        </label>
+        <div class="layer-legend" id="legend-capital">
+          <div class="capital-selector">
+            <label for="capital-indicator-select" class="capital-select-label">Show</label>
+            <select id="capital-indicator-select" class="capital-select"></select>
+          </div>
+          <div class="legend-gradient" id="capital-gradient"></div>
+          <div class="legend-range"><span id="capital-range-min"></span><span id="capital-range-max"></span></div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> No data</div>
+          <p class="legend-note" id="capital-indicator-desc"></p>
+        </div>
+      </div>
+
+      <div class="layer-group capital-flow-group" id="group-lending">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-lending" data-layer="lending">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Mortgage Lending (by tract)</span>
+        </label>
+        <div class="layer-legend" id="legend-lending">
+          <div class="capital-selector">
+            <label for="lending-indicator-select" class="capital-select-label">Show</label>
+            <select id="lending-indicator-select" class="capital-select"></select>
+          </div>
+          <div class="legend-gradient" id="lending-gradient"></div>
+          <div class="legend-range"><span id="lending-range-min"></span><span id="lending-range-max"></span></div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> Too few loans to report</div>
+          <p class="legend-note" id="lending-indicator-desc"></p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="data-note">See <a href="#" id="about-link">About</a> for data sources and method.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div id="map"></div>
+
+  <div id="info-panel" class="info-panel hidden">
+    <button id="info-close" class="info-close" aria-label="Close">&times;</button>
+    <div id="info-content"></div>
+  </div>
+
+  <div id="about-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <h2>About This Map</h2>
+      <p>This map brings together public records on housing in Brownsville and the rest of Cameron County: who owns single-family homes, who gets home-purchase mortgages, how fast prices and rents are moving, and who lives where. Every layer is a direct, descriptive measure from a named source; there is no composite score.</p>
+      <h3>Data sources</h3>
+      <ul>
+        <li><strong>Income, poverty, race &amp; ethnicity, tenure, rent burden:</strong> U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, by census tract, via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Estimates for tracts with fewer than 50 residents, and medians whose margin of error exceeds the estimate, are shown as “No data”.</li>
+        <li><strong>Home ownership:</strong> Cameron Appraisal District parcel export (September 2026). Single-family homes are property class A with a building. Owner types come from published keyword rules; “no homestead exemption” means the home is not claimed as its owner’s primary residence. Company-held homes built in the last two years (mostly unsold new construction) are left out of the company share. Method: <code>METHOD.md</code>.</li>
+        <li><strong>Prices and rents:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026. Zillow’s rent index for Brownsville begins in 2024. ZIP-level Census figures cover the whole ZIP Code Tabulation Area, which for four ZIPs extends past the county line.</li>
+        <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act records, 2023–2025, from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract.</li>
+      </ul>
+      <p class="note">Appraisal-district and mortgage records describe properties and loans, not people’s circumstances. Some families hold homes in LLCs, and some investors hold homes in their own names, so the company share is an approximation of investor ownership.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
