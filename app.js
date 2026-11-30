@@ -137,10 +137,20 @@
   // ── Map and data ───────────────────────────────────────────
   function initMap() {
     state.map = L.map('map', { center: [25.93, -97.49], zoom: 12 });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-      subdomains: 'abcd', maxZoom: 19,
-    }).addTo(state.map);
+    // Basemap: OpenFreeMap's dark vector style (free, no API key). CARTO's raster tiles have
+    // required a key since 2026-09-25. Falls back to OpenStreetMap raster tiles without WebGL.
+    var BASEMAP_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    var glOK = false;
+    try { glOK = !!(window.maplibregl && L.maplibreGL && (!maplibregl.supported || maplibregl.supported())); } catch (e) { glOK = false; }
+    if (glOK) {
+      L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/dark', attribution: BASEMAP_ATTR }).addTo(state.map);
+      state.map.attributionControl.addAttribution(BASEMAP_ATTR);   // shown even before the style loads
+    } else {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(state.map);
+    }
     ['income', 'race', 'owners', 'capital', 'lending'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
   }
 

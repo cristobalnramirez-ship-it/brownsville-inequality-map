@@ -48,4 +48,4 @@ Requires Python 3.9+, `shapely`, `pyshp` and `pyproj`.
 
 ## Credits and license
 
-Basemap © OpenStreetMap contributors © CARTO. Census and HMDA data are U.S. government works. Appraisal records are public information from the Cameron Appraisal District, distributed without warranty. Zillow data © Zillow Research, used under its terms. Built with Leaflet and chroma.js.
+Basemap: [OpenFreeMap](https://openfreemap.org) dark style, © OpenMapTiles, data © OpenStreetMap contributors. Census and HMDA data are U.S. government works. Appraisal records are public information from the Cameron Appraisal District, distributed without warranty. Zillow data © Zillow Research, used under its terms. Built with Leaflet and chroma.js.
