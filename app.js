@@ -150,7 +150,7 @@
         maxZoom: 19,
       }).addTo(state.map);
     }
-    ['income', 'race', 'owners', 'capital', 'lending'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
+    ['income', 'race', 'owners', 'capital', 'lending', 'pollution'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
   }
 
   function getJSON(url) {
@@ -166,6 +166,7 @@
       ownership: 'data/capital/ownership_tract.json',
       capital: 'data/capital/capital_flow.geojson',
       lending: 'data/capital/hmda_tracts.geojson',
+      pollution: 'data/environment/tri_sites.geojson',
     };
     return Promise.allSettled(Object.keys(files).map(function (k) {
       return getJSON(files[k]).then(function (d) { state.layerData[k] = d; });
@@ -188,7 +189,7 @@
         });
         state.ownerCounty[k] = den ? Math.round(10 * num / den) / 10 : null;
       });
-      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending };
+      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending, pollution: state.layerData.pollution };
       Object.keys(have).forEach(function (k) {
         var d = have[k];
         if (!(d && d.features && d.features.length)) document.getElementById('group-' + k).classList.add('hidden-layer-group');
@@ -232,12 +233,35 @@
       function (p) { return p[key] != null ? def.scale(p[key]).hex() : null; },
       function (p) { return '<strong>' + esc(title(p)) + '</strong><br>' + def.short + ': ' + def.fmt(p[key]); }, infoType);
   }
+  // Toxic releases (EPA TRI). Circle area is proportional to on-site air releases, on the same
+  // scale as the Houston map, so the two can be compared directly.
+  function triRadius(lb) { return lb > 0 ? Math.max(3, Math.min(30, 3 + 27 * Math.sqrt(lb / 1700000))) : 3; }
+  function lbs(v) { return v == null ? '—' : Math.round(v).toLocaleString() + ' lb'; }
+  function buildPollution() {
+    var group = state.layerGroups.pollution;
+    group.clearLayers();
+    var data = state.layerData.pollution;
+    if (!data) return;
+    data.features.forEach(function (f) {       // largest first, so small circles stay on top
+      var c = f.geometry.coordinates, p = f.properties, air = p.air_lb || 0;
+      var m = L.circleMarker([c[1], c[0]], {
+        radius: triRadius(air),
+        fillColor: air > 0 ? '#ff8c00' : '#9ca3af', fillOpacity: air > 0 ? 0.7 : 0.6,
+        color: air > 0 ? '#ffb366' : '#d1d5db', weight: 1,
+      });
+      onClick(m, function () { showInfoPanel(f, 'tri'); });
+      m.bindTooltip('<strong>' + esc(p.facility_name) + '</strong><br>Air releases: ' + lbs(air), { sticky: false, className: 'dark-tooltip' });
+      m.addTo(group);
+    });
+  }
+
   var builders = {
     income: buildIncome,
     race: buildRace,
     owners: function () { buildIndicatorLayer('owners', state.layerData.owners, function (p) { return p.name; }, 'tract'); },
     capital: function () { buildIndicatorLayer('capital', state.layerData.capital, function (p) { return 'ZIP ' + p.zip; }, 'zip'); },
     lending: function () { buildIndicatorLayer('lending', state.layerData.lending, function (p) { return p.name; }, 'tract'); },
+    pollution: buildPollution,
   };
 
   function updateLegend(kind) {
@@ -330,6 +354,23 @@
       }
       return html + section('', note('Census ACS 5-year estimates; Cameron Appraisal District parcel records; HMDA loan records. ' +
         'Shares are withheld where there are fewer than 50 homes or 20 loans. Cash purchases are not in HMDA, so investor buying is undercounted.'));
+    },
+    tri: function (p) {
+      var m = (state.layerData.pollution || {}).metadata || {};
+      var chems = (p.top_chemicals || []).map(function (c) { return row(esc(c[0]), lbs(c[1])); }).join('');
+      return '<h3>' + esc(p.facility_name) + '</h3>' +
+        section('Facility', (p.parent ? row('Parent company', esc(p.parent)) : '') + row('Industry', esc(p.industry || '—')) +
+          row('Address', esc(p.address || '—'))) +
+        section('Reported releases (EPA TRI, ' + esc(m.year || '') + ')',
+          row('Released into the air on site', lbs(p.air_lb), 'color:var(--accent);font-weight:600;') +
+          row('…of which carcinogens', lbs(p.carcinogen_air_lb)) +
+          row('Total releases, incl. off-site disposal', lbs(p.total_lb)) +
+          row('Chemicals reported', p.n_chemicals != null ? p.n_chemicals : '—') +
+          (p.dioxin_g ? row('Dioxins (reported in grams)', p.dioxin_g + ' g') : '')) +
+        (chems ? section('Largest air releases', chems) : '') +
+        section('', note('Self-reported to the U.S. EPA Toxics Release Inventory by facilities above reporting thresholds. ' +
+          'Releases are not the same as exposure or health risk. TRI ID ' + esc(p.tri_facility_id) + '. Source: ' +
+          link(m.source_url || 'https://www.epa.gov/toxics-release-inventory-tri-program', 'EPA TRI') + '.'));
     },
     zip: function (p) {
       var m = meta('capital'), I = INDICATORS.capital;

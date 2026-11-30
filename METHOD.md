@@ -93,6 +93,25 @@ Over ten years, typical home values rose 79.5% in 78520, 85.6% in 78521 and 74.3
 
 Shares are withheld for 28 of 122 tracts with fewer than 20 loans.
 
+## Toxic releases (by facility)
+
+**Source.** U.S. EPA Toxics Release Inventory Basic Data File, Texas, reporting year 2024, the newest year EPA had published as of November 2026. Build: `scripts/build_tri.py`, the same script as the Houston map.
+
+**Facilities.** 18 Cameron County facilities filed reports. Eight of them reported air releases. The largest:
+
+| Facility | Air releases, 2024 | Main chemical |
+|---|---|---|
+| Saint-Gobain Abrasives, Brownsville | 29,546 lb | phenol |
+| Seatrium AMFELS, Brownsville | 19,504 lb | xylene |
+| Chem Pruf Door, Brownsville | 11,145 lb | styrene |
+| Titan Fuel Terminals, Harlingen | 10,583 lb | toluene, xylene |
+
+**Countywide:** about 75,800 lb into the air, 16,200 lb of it carcinogens. Harris County's total is 10.9 million lb.
+
+**Display.** Circles are sized by on-site air releases on the same scale as the Houston map, so the difference in size between the two counties is real.
+
+**Coverage.** TRI covers facilities in listed industries above employee and chemical-use thresholds. Activities outside those industries do not appear, whatever their emissions. Releases are not exposure or health risk.
+
 ## Limits
 
 - **Cash buyers.** HMDA misses cash purchases, so investor buying is undercounted.

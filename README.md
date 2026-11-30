@@ -27,6 +27,7 @@ It deploys as-is to any static host (GitHub Pages: Settings → Pages → deploy
 | Hispanic or Latino share (full breakdown on click) | census tract | Census ACS 5-year | 2020–24 |
 | Who owns the homes: company-owned, no homestead exemption, out-of-state owners, recent buyers that are companies | census tract | Cameron Appraisal District parcel export | Sept 2026 |
 | Prices and rents: home-value and rent change, typical values, value-to-income, rent burden, renter share | ZIP | [Zillow Research](https://www.zillow.com/research/data/) ZHVI/ZORI; Census ACS | through Aug 2026 |
+| Toxic releases: facilities and their air releases, chemicals and totals | facility | [EPA Toxics Release Inventory](https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present) Basic Data File, Texas | 2024 |
 | Mortgage lending: investor share, denial rate, Hispanic borrower share | census tract | [CFPB HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/) | 2023–25 |
 
 Method, definitions, countywide figures and limits are in [METHOD.md](METHOD.md).
@@ -43,6 +44,7 @@ python scripts/capital/build_ownership.py --source cameron --input data/raw/came
        --areas data/census/tracts.geojson --area-id tract_id --out data/capital/ownership_tract.json --label "Cameron CAD parcel export, Sept 2026"
 python scripts/capital/build_ownership.py --source cameron --input data/raw/cameron_parcels_public.zip \
        --areas data/capital/zcta_cameron.geojson --area-id zip --out data/capital/ownership_zip.json --label "Cameron CAD parcel export, Sept 2026"
+python scripts/build_tri.py --csv PATH/tri_2024_tx.csv --county CAMERON --out data/environment/tri_sites.geojson   # EPA TRI Basic Data File for Texas
 python scripts/build_capital_flow.py --zhvi PATH/Zip_zhvi_....csv --zori PATH/Zip_zori_....csv   # without arguments it uses the committed extracts
 ```
 

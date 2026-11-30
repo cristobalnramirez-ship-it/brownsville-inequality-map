@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/chroma-js@2.4.2/chroma.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261130">
+  <link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
   <header id="header">
@@ -115,6 +115,20 @@
         </div>
       </div>
 
+      <div class="layer-group" id="group-pollution">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-pollution" data-layer="pollution">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Toxic Releases (EPA)</span>
+        </label>
+        <div class="layer-legend" id="legend-pollution">
+          <div class="legend-item"><span class="tri-dot" style="width:10px;height:10px"></span> 10,000 lb into the air</div>
+          <div class="legend-item"><span class="tri-dot" style="width:19px;height:19px"></span> 100,000 lb</div>
+          <div class="legend-item"><span class="tri-dot none" style="width:6px;height:6px"></span> No air releases reported</div>
+          <p class="legend-note">Facilities reporting to the EPA Toxics Release Inventory, 2024, sized by on-site air releases on the same scale as the Houston map. Cameron County total: about 76,000 lb from 18 facilities (Harris County: 10.9 million). TRI covers only listed industries above reporting thresholds, and releases are not exposure.</p>
+        </div>
+      </div>
+
       <div class="sidebar-footer">
         <p class="data-note">See <a href="#" id="about-link">About</a> for data sources and method.</p>
       </div>
@@ -138,12 +152,13 @@
         <li><strong>Income, poverty, race &amp; ethnicity, tenure, rent burden:</strong> U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, by census tract, via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Estimates for tracts with fewer than 50 residents, and medians whose margin of error exceeds the estimate, are shown as “No data”.</li>
         <li><strong>Home ownership:</strong> Cameron Appraisal District parcel export (September 2026). Single-family homes are property class A with a building. Owner types come from published keyword rules; “no homestead exemption” means the home is not claimed as its owner’s primary residence. Company-held homes built in the last two years (mostly unsold new construction) are left out of the company share. Method: <code>METHOD.md</code>.</li>
         <li><strong>Prices and rents:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026. Zillow’s rent index for Brownsville begins in 2024. ZIP-level Census figures cover the whole ZIP Code Tabulation Area, which for four ZIPs extends past the county line.</li>
+        <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 18 Cameron County facilities and their self-reported releases by chemical.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act records, 2023–2025, from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract.</li>
       </ul>
       <p class="note">Appraisal-district and mortgage records describe properties and loans, not people’s circumstances. Some families hold homes in LLCs, and some investors hold homes in their own names, so the company share is an approximation of investor ownership.</p>
     </div>
   </div>
 
-  <script src="app.js?v=20261130b"></script>
+  <script src="app.js?v=20261130c"></script>
 </body>
 </html>
