@@ -142,6 +142,55 @@
         </div>
       </div>
 
+      <div class="layer-group" id="group-projects">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-projects" data-layer="projects">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Major Projects (LNG, SpaceX)</span>
+        </label>
+        <div class="layer-legend" id="legend-projects">
+          <div class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span> Rio Grande LNG site (leased Port land)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#e5e7eb"></span> Land owned by SpaceX</div>
+          <p class="legend-note">From the appraisal district’s parcel records (September 2026). Texas LNG is not drawn: its planned site on Port land has no account of its own in those records. It has not made a final investment decision; FERC’s deadline to build it is Nov. 22, 2029.</p>
+        </div>
+      </div>
+
+      <div class="layer-group" id="group-colonias">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-colonias" data-layer="colonias">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Colonias</span>
+        </label>
+        <div class="layer-legend" id="legend-colonias">
+          <div class="legend-item"><span class="legend-circle" style="background:#2dd4bf;border-color:#0f766e"></span> Colonia (HUD location)</div>
+          <p class="legend-note">174 colonias in Cameron County, as points from HUD. The Texas Attorney General’s boundaries and its ratings of water, sewer and roads are not downloadable; they have to be requested from the OAG.</p>
+        </div>
+      </div>
+
+      <div class="layer-group political-flow-group" id="group-political">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-political" data-layer="political">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Political Districts</span>
+        </label>
+        <div class="layer-legend" id="legend-political">
+          <div class="capital-selector">
+            <label for="political-type-select" class="capital-select-label">District</label>
+            <select id="political-type-select" class="capital-select">
+              <option value="city">Brownsville City Commission</option>
+              <option value="state_house">Texas House</option>
+              <option value="state_senate">Texas Senate</option>
+              <option value="congress">U.S. House</option>
+            </select>
+          </div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3b82f6"></span> Democrat</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span> Republican</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span> Nonpartisan office</div>
+          <p class="legend-note">Officeholders as of Nov 30, 2026. Texas House District 37 changes hands in January 2027 (click it). City lines are the 2022 plan, from the City of Brownsville’s GIS; state and federal lines are the 2026 plans, from the Census Bureau.</p>
+          <p class="legend-note" id="political-countywide"></p>
+        </div>
+      </div>
+
       <div class="sidebar-footer">
         <p class="data-note">See <a href="#" id="about-link">About</a> for data sources and method.</p>
       </div>
@@ -167,12 +216,15 @@
         <li><strong>Prices and rents:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026. Zillow’s rent index for Brownsville begins in 2024. ZIP-level Census figures cover the whole ZIP Code Tabulation Area, which for four ZIPs extends past the county line.</li>
         <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer, effective flood maps for Cameron County (DFIRM 48061C): the 1% and 0.2% annual-chance zones, simplified to about 20 m. Check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a> for any specific address.</li>
         <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 18 Cameron County facilities and their self-reported releases by chemical.</li>
+        <li><strong>Major projects:</strong> Cameron Appraisal District parcel export (September 2026): the Rio Grande LNG leasehold account and every parcel owned by Space Exploration Technologies Corp. Project status from <a href="https://finviz.com/news/411469/nextdecade-provides-third-quarter-2026-business-update" target="_blank" rel="noopener">NextDecade’s Q3 2026 update</a>, the <a href="https://www.faa.gov/space/stakeholder_engagement/spacex_starship" target="_blank" rel="noopener">FAA</a> and <a href="https://www.energy.gov/sites/default/files/2026-10/Texas%20LNG%20Progress%20Report%20%28H1%202026%29_Final.pdf" target="_blank" rel="noopener">Texas LNG’s DOE progress report</a>.</li>
+        <li><strong>Colonias:</strong> U.S. Department of Housing and Urban Development, <a href="https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/COLONIAS_COMMUNITIES/FeatureServer/2" target="_blank" rel="noopener">Colonias Communities</a> (Section 916), points inside Cameron County.</li>
+        <li><strong>Political districts:</strong> U.S. Census Bureau <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer" target="_blank" rel="noopener">TIGERweb</a> (120th Congress and 2026 Texas Legislature) and City of Brownsville GIS (commission districts, 2022 plan). Officeholders from the <a href="https://www.brownsvilletx.gov/807/City-Commission" target="_blank" rel="noopener">city</a>, the Texas House and Senate, and Ballotpedia, as of Nov 30, 2026. Cameron County commissioner precincts are not shown: the county publishes them only as a PDF and an interactive map.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act records, 2023–2025, from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract.</li>
       </ul>
       <p class="note">Appraisal-district and mortgage records describe properties and loans, not people’s circumstances. Some families hold homes in LLCs, and some investors hold homes in their own names, so the company share is an approximation of investor ownership.</p>
     </div>
   </div>
 
-  <script src="app.js?v=20261130e"></script>
+  <script src="app.js?v=20261130f"></script>
 </body>
 </html>

@@ -29,6 +29,10 @@ It deploys as-is to any static host (GitHub Pages: Settings → Pages → deploy
 | Prices and rents: home-value and rent change, typical values, value-to-income, rent burden, renter share | ZIP | [Zillow Research](https://www.zillow.com/research/data/) ZHVI/ZORI; Census ACS | through Aug 2026 |
 | Toxic releases: facilities and their air releases, chemicals and totals | facility | [EPA Toxics Release Inventory](https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present) Basic Data File, Texas | 2024 |
 | Mortgage lending: investor share, denial rate, Hispanic borrower share | census tract | [CFPB HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/) | 2023–25 |
+| FEMA flood zones: 1% and 0.2% annual chance | zone polygons | [FEMA National Flood Hazard Layer](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28), DFIRM 48061C (`scripts/build_floods.py`) | effective maps, Nov 2026 |
+| Major projects: Rio Grande LNG leasehold, land owned by SpaceX (Texas LNG described, not drawn) | parcels | Cameron Appraisal District parcel export; status from NextDecade, FAA, DOE (`scripts/build_projects_districts.py`) | Sept 2026 / Nov 2026 |
+| Colonias | points | [HUD Colonias Communities](https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/COLONIAS_COMMUNITIES/FeatureServer/2) (`scripts/build_colonias.py`) | layer edited Aug 2023 |
+| Political districts with officeholders: city commission, Texas House and Senate, U.S. House | districts | Census TIGERweb (2026 plans); City of Brownsville GIS (2022 plan) (`scripts/build_projects_districts.py`) | officeholders as of Nov 30, 2026 |
 
 Method, definitions, countywide figures and limits are in [METHOD.md](METHOD.md).
 

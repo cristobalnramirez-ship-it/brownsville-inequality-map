@@ -18,6 +18,7 @@
     layerGroups: {},
     map: null,
     indicator: { owners: 'company_owned_pct', capital: 'value_change_10y', lending: 'investor_share' },
+    politicalType: 'city',
   };
 
   var NO_DATA = '#3a3f47';
@@ -153,7 +154,7 @@
         maxZoom: 19,
       }).addTo(state.map);
     }
-    ['income', 'race', 'owners', 'capital', 'lending', 'floods', 'pollution'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
+    ['income', 'race', 'owners', 'capital', 'lending', 'floods', 'pollution', 'projects', 'colonias', 'political'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
   }
 
   function getJSON(url) {
@@ -171,6 +172,9 @@
       lending: 'data/capital/hmda_tracts.geojson',
       pollution: 'data/environment/tri_sites.geojson',
       floods: 'data/environment/flood_zones.geojson',
+      projects: 'data/projects/major_projects.geojson',
+      colonias: 'data/housing/colonias.geojson',
+      political: 'data/political/districts.geojson',
     };
     return Promise.allSettled(Object.keys(files).map(function (k) {
       return getJSON(files[k]).then(function (d) { state.layerData[k] = d; });
@@ -193,7 +197,8 @@
         });
         state.ownerCounty[k] = den ? Math.round(10 * num / den) / 10 : null;
       });
-      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending, pollution: state.layerData.pollution, floods: state.layerData.floods };
+      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending, pollution: state.layerData.pollution, floods: state.layerData.floods,
+        projects: state.layerData.projects, colonias: state.layerData.colonias, political: state.layerData.political };
       Object.keys(have).forEach(function (k) {
         var d = have[k];
         if (!(d && d.features && d.features.length)) document.getElementById('group-' + k).classList.add('hidden-layer-group');
@@ -281,6 +286,101 @@
     }).addTo(group);
   }
 
+  // Land held for the big industrial projects (appraisal-district records).
+  var PROJECT_COLORS = { rio_grande_lng: '#f59e0b', spacex: '#e5e7eb' };
+  function buildProjects() {
+    var group = state.layerGroups.projects;
+    group.clearLayers();
+    var data = state.layerData.projects;
+    if (!data) return;
+    L.geoJSON(data, {
+      style: function (f) {
+        var c = PROJECT_COLORS[f.properties.id] || '#f59e0b';
+        return { fillColor: c, fillOpacity: 0.35, color: c, weight: 2, opacity: 0.95 };
+      },
+      onEachFeature: function (f, layer) {
+        onClick(layer, function () { showInfoPanel(f, 'project'); });
+        layer.bindTooltip('<strong>' + esc(f.properties.name) + '</strong><br>' + esc(f.properties.kind), { sticky: true, className: 'dark-tooltip' });
+        layer.on('mouseover', function () { layer.setStyle({ fillOpacity: 0.55 }); });
+        layer.on('mouseout', function () { layer.setStyle({ fillOpacity: 0.35 }); });
+      },
+    }).addTo(group);
+  }
+
+  // Colonias (HUD Section 916 points).
+  function buildColonias() {
+    var group = state.layerGroups.colonias;
+    group.clearLayers();
+    var data = state.layerData.colonias;
+    if (!data) return;
+    data.features.forEach(function (f) {
+      var c = f.geometry.coordinates;
+      var m = L.circleMarker([c[1], c[0]], { pane: 'points', radius: 4.5, fillColor: '#2dd4bf', fillOpacity: 0.85, color: '#0f766e', weight: 1 });
+      onClick(m, function () { showInfoPanel(f, 'colonia'); });
+      m.bindTooltip(esc(f.properties.name) + (f.properties.name_truncated ? '…' : ''), { className: 'dark-tooltip' });
+      m.addTo(group);
+    });
+  }
+
+  // Political districts, one level at a time.
+  var partyColors = { D: '#3b82f6', R: '#ef4444', NP: '#a78bfa', Unknown: '#6b7280' };
+  var partyNames = { D: 'Democrat', R: 'Republican', NP: 'Nonpartisan office' };
+  function interiorPoint(layer) {
+    var b = layer.getBounds(), c = b.getCenter(), rings = [];
+    (function collect(ll) {
+      if (!ll.length) return;
+      if (ll[0] instanceof L.LatLng) { rings.push(ll); return; }
+      ll.forEach(collect);
+    })(layer.getLatLngs());
+    var y = c.lat, xs = [];
+    rings.forEach(function (ring) {
+      for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        var a = ring[i], p = ring[j];
+        if ((a.lat > y) !== (p.lat > y)) xs.push(a.lng + (y - a.lat) * (p.lng - a.lng) / (p.lat - a.lat));
+      }
+    });
+    xs.sort(function (m, n) { return m - n; });
+    var best = null, w = -1;
+    for (var k = 0; k + 1 < xs.length; k += 2) if (xs[k + 1] - xs[k] > w) { w = xs[k + 1] - xs[k]; best = (xs[k] + xs[k + 1]) / 2; }
+    return best == null ? c : L.latLng(y, best);
+  }
+  function buildPolitical() {
+    var group = state.layerGroups.political;
+    group.clearLayers();
+    var data = state.layerData.political;
+    if (!data) return;
+    var filtered = { type: 'FeatureCollection', features: data.features.filter(function (f) { return f.properties.district_type === state.politicalType; }) };
+    L.geoJSON(filtered, {
+      style: function (f) {
+        var c = partyColors[f.properties.party] || partyColors.Unknown;
+        return { fillColor: c, fillOpacity: 0.08, color: c, weight: 3, opacity: 0.9, dashArray: '6 4' };
+      },
+      onEachFeature: function (f, layer) {
+        var p = f.properties, c = partyColors[p.party] || partyColors.Unknown;
+        L.marker(interiorPoint(layer), {
+          icon: L.divIcon({ className: 'political-label', html: '<span style="color:' + c + ';border-color:' + c + '">' + esc(p.district_number) + '</span>', iconSize: null }),
+          interactive: false,
+        }).addTo(group);
+        onClick(layer, function () { showInfoPanel(f, 'political'); });
+        layer.bindTooltip('<strong>' + esc(p.name) + '</strong><br><span style="color:' + c + '">' + esc(p.representative) +
+          (p.party === 'D' || p.party === 'R' ? ' (' + p.party + ')' : '') + '</span>', { sticky: true, className: 'dark-tooltip' });
+        layer.on('mouseover', function () { layer.setStyle({ fillOpacity: 0.25, weight: 4, dashArray: null }); });
+        layer.on('mouseout', function () { layer.setStyle({ fillOpacity: 0.08, weight: 3, dashArray: '6 4' }); });
+      },
+    }).addTo(group);
+  }
+  function initPoliticalSelector() {
+    var select = document.getElementById('political-type-select');
+    select.value = state.politicalType;
+    select.addEventListener('change', function () {
+      state.politicalType = select.value;
+      if (state.activeLayers.has('political')) buildPolitical();
+    });
+    var m = (state.layerData.political || {}).metadata || {}, cw = m.countywide || {};
+    var el = document.getElementById('political-countywide');
+    if (el && cw.county_judge) el.textContent = 'Countywide and at-large: County Judge ' + cw.county_judge + '. Brownsville Mayor ' + cw.mayor + '; ' + cw.at_large + '. ' + (m.not_shown || '');
+  }
+
   var builders = {
     income: buildIncome,
     race: buildRace,
@@ -289,6 +389,9 @@
     lending: function () { buildIndicatorLayer('lending', state.layerData.lending, function (p) { return p.name; }, 'tract'); },
     pollution: buildPollution,
     floods: buildFloods,
+    projects: buildProjects,
+    colonias: buildColonias,
+    political: buildPolitical,
   };
 
   function updateLegend(kind) {
@@ -408,6 +511,31 @@
           'Releases are not the same as exposure or health risk. TRI ID ' + esc(p.tri_facility_id) + '. Source: ' +
           link(m.source_url || 'https://www.epa.gov/toxics-release-inventory-tri-program', 'EPA TRI') + '.'));
     },
+    project: function (p) {
+      var links = (p.links || []).map(function (l) { return link(l[1], esc(l[0])); }).join('<br>');
+      return '<h3>' + esc(p.name) + '</h3>' +
+        section(esc(p.kind), row('Developer', esc(p.developer)) +
+          row('Land in appraisal records', p.acres.toLocaleString() + ' acres') +
+          row('Accounts', p.accounts.toLocaleString()) + row('Appraised market value', money(p.market_value))) +
+        section('Status (as of ' + esc(p.as_of) + ')', '<p class="info-text">' + esc(p.status) + '</p>') +
+        section('', note(esc(p.land) + ' Appraised values are for property tax and can be far below construction cost.') + note(links));
+    },
+    colonia: function (p) {
+      var m = (state.layerData.colonias || {}).metadata || {};
+      return '<h3>' + esc(p.name) + (p.name_truncated ? '…' : '') + '</h3>' +
+        section('Colonia', row('HUD ID', esc(p.hud_id || '—'))) +
+        section('', note('A colonia is a community near the border that a state has designated as lacking adequate water, sewer or housing (Section 916, Cranston-Gonzalez National Affordable Housing Act). ' +
+          'HUD shows each as a point with a name cut off at 25 characters. The Texas Attorney General’s colonia boundaries and infrastructure ratings are not public downloads. Source: ' +
+          link(m.source_url || '#', 'HUD Colonias Communities') + ' (layer last edited ' + esc(m.layer_last_edited || '—') + ').'));
+    },
+    political: function (p) {
+      var c = partyColors[p.party] || partyColors.Unknown;
+      var nxt = p.next_representative ? row('Takes office Jan 2027', esc(p.next_representative) + ' (' + esc(p.next_party) + ')', 'color:' + (partyColors[p.next_party] || '#fff') + ';font-weight:600;') : '';
+      return '<h3>' + esc(p.name) + '</h3>' +
+        section('Officeholder', row('Name', esc(p.representative)) + row('Party', partyNames[p.party] || 'Unknown', 'color:' + c + ';font-weight:600;') + nxt) +
+        section('', note((p.party === 'NP' ? 'Brownsville city elections are nonpartisan. ' : '') + 'Officeholders as of ' + esc(p.as_of) + '. Source: ' +
+          link(p.source, 'officeholder') + '. District lines are clipped to Cameron County.'));
+    },
     zip: function (p) {
       var m = meta('capital'), I = INDICATORS.capital;
       function r(k) { return row(I[k].short, I[k].fmt(p[k]), hi('capital', k)); }
@@ -510,6 +638,7 @@
       initSelector('owners', state.layerData.owners);
       initSelector('capital', state.layerData.capital);
       initSelector('lending', state.layerData.lending);
+      initPoliticalSelector();
       initUI();
       // Open on the populated part of the county (water-only tracts excluded), so Brownsville reads in context.
       var t = state.layerData.tracts;
