@@ -115,6 +115,19 @@
         </div>
       </div>
 
+      <div class="layer-group" id="group-floods">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-floods" data-layer="floods">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">FEMA Flood Zones</span>
+        </label>
+        <div class="layer-legend" id="legend-floods">
+          <div class="legend-item"><span class="legend-swatch" style="background:rgba(0,100,255,0.5)"></span> 1% annual chance (“100-year”)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:rgba(0,100,255,0.18)"></span> 0.2% annual chance (“500-year”)</div>
+          <p class="legend-note">FEMA National Flood Hazard Layer, all of Cameron County, simplified to about 20 m. Much of the county is zone A, mapped without base flood elevations. Not an official determination.</p>
+        </div>
+      </div>
+
       <div class="layer-group" id="group-pollution">
         <label class="layer-toggle">
           <input type="checkbox" id="layer-pollution" data-layer="pollution">
@@ -152,6 +165,7 @@
         <li><strong>Income, poverty, race &amp; ethnicity, tenure, rent burden:</strong> U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, by census tract, via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Estimates for tracts with fewer than 50 residents, and medians whose margin of error exceeds the estimate, are shown as “No data”.</li>
         <li><strong>Home ownership:</strong> Cameron Appraisal District parcel export (September 2026). Single-family homes are property class A with a building. Owner types come from published keyword rules; “no homestead exemption” means the home is not claimed as its owner’s primary residence. Company-held homes built in the last two years (mostly unsold new construction) are left out of the company share. Method: <code>METHOD.md</code>.</li>
         <li><strong>Prices and rents:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026. Zillow’s rent index for Brownsville begins in 2024. ZIP-level Census figures cover the whole ZIP Code Tabulation Area, which for four ZIPs extends past the county line.</li>
+        <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer, effective flood maps for Cameron County (DFIRM 48061C): the 1% and 0.2% annual-chance zones, simplified to about 20 m. Check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a> for any specific address.</li>
         <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 18 Cameron County facilities and their self-reported releases by chemical.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act records, 2023–2025, from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract.</li>
       </ul>
@@ -159,6 +173,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261130d"></script>
+  <script src="app.js?v=20261130e"></script>
 </body>
 </html>

@@ -153,7 +153,7 @@
         maxZoom: 19,
       }).addTo(state.map);
     }
-    ['income', 'race', 'owners', 'capital', 'lending', 'pollution'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
+    ['income', 'race', 'owners', 'capital', 'lending', 'floods', 'pollution'].forEach(function (n) { state.layerGroups[n] = L.layerGroup(); });
   }
 
   function getJSON(url) {
@@ -170,6 +170,7 @@
       capital: 'data/capital/capital_flow.geojson',
       lending: 'data/capital/hmda_tracts.geojson',
       pollution: 'data/environment/tri_sites.geojson',
+      floods: 'data/environment/flood_zones.geojson',
     };
     return Promise.allSettled(Object.keys(files).map(function (k) {
       return getJSON(files[k]).then(function (d) { state.layerData[k] = d; });
@@ -192,7 +193,7 @@
         });
         state.ownerCounty[k] = den ? Math.round(10 * num / den) / 10 : null;
       });
-      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending, pollution: state.layerData.pollution };
+      var have = { income: tracts, race: tracts, owners: state.layerData.owners, capital: state.layerData.capital, lending: state.layerData.lending, pollution: state.layerData.pollution, floods: state.layerData.floods };
       Object.keys(have).forEach(function (k) {
         var d = have[k];
         if (!(d && d.features && d.features.length)) document.getElementById('group-' + k).classList.add('hidden-layer-group');
@@ -259,6 +260,27 @@
     });
   }
 
+  // FEMA flood zones: 1% annual-chance zones solid, 0.2% zone faint.
+  function floodStyle(p) {
+    var moderate = p.flood_risk === 'moderate';
+    return { fillColor: p.flood_risk === 'coastal' ? '#0066cc' : '#0064ff', fillOpacity: moderate ? 0.12 : 0.35,
+      color: '#0088ff', weight: moderate ? 0.5 : 1, opacity: 0.5 };
+  }
+  function buildFloods() {
+    var group = state.layerGroups.floods;
+    group.clearLayers();
+    var data = state.layerData.floods;
+    if (!data) return;
+    L.geoJSON(data, {
+      style: function (f) { return floodStyle(f.properties); },
+      onEachFeature: function (f, layer) {
+        onClick(layer, function () { showInfoPanel(f, 'flood'); });
+        layer.on('mouseover', function () { layer.setStyle({ fillOpacity: 0.55, weight: 2 }); });
+        layer.on('mouseout', function () { layer.setStyle(floodStyle(f.properties)); });
+      },
+    }).addTo(group);
+  }
+
   var builders = {
     income: buildIncome,
     race: buildRace,
@@ -266,6 +288,7 @@
     capital: function () { buildIndicatorLayer('capital', state.layerData.capital, function (p) { return 'ZIP ' + p.zip; }, 'zip'); },
     lending: function () { buildIndicatorLayer('lending', state.layerData.lending, function (p) { return p.name; }, 'tract'); },
     pollution: buildPollution,
+    floods: buildFloods,
   };
 
   function updateLegend(kind) {
@@ -358,6 +381,15 @@
       }
       return html + section('', note('Census ACS 5-year estimates; Cameron Appraisal District parcel records; HMDA loan records. ' +
         'Shares are withheld where there are fewer than 50 homes or 20 loans. Cash purchases are not in HMDA, so investor buying is undercounted.'));
+    },
+    flood: function (p) {
+      return '<h3>FEMA flood zone ' + esc(p.zone || '') + '</h3>' +
+        section('Classification', row('Zone', esc(p.zone || '')) +
+          row('Risk', esc(p.flood_risk === 'moderate' ? '0.2% annual chance' : p.flood_risk === 'coastal' ? '1% annual chance, coastal' : '1% annual chance'),
+            'color:' + (p.flood_risk === 'moderate' ? 'var(--warning)' : 'var(--danger)'))) +
+        section('', '<p class="info-text">' + esc(p.zone_description || '') + '</p>' +
+          note('FEMA National Flood Hazard Layer, simplified for the web. For an official determination use the ' +
+            link('https://msc.fema.gov/portal/home', 'FEMA Flood Map Service Center') + '.'));
     },
     tri: function (p) {
       var m = (state.layerData.pollution || {}).metadata || {};
