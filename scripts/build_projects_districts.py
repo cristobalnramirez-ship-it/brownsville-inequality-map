@@ -21,6 +21,8 @@ Major projects
   Texas LNG has no account of its own in the September 2026 export (its site is Port land), so it
   is described in the legend but not drawn; no coordinates are guessed.
   Status lines and links are set in PROJECTS below, each with its source and date.
+  Flood exposure: the share of each project's parcel area inside FEMA's 1% annual-chance zone
+  (and inside the 1% or 0.2% zones), from data/environment/flood_zones.geojson.
 
 Officeholders are set in OFFICES below, with sources. District geometry is clipped to the county.
 
@@ -124,13 +126,21 @@ def build_projects(parcels_zip):
                 f['ids'].add(rec['PROP_ID'])
                 f['acres'] += float(rec['acres'] or 0)
                 f['market'] += float(rec['market'] or 0)
+    with open(os.path.join(DATA, 'environment', 'flood_zones.geojson'), encoding='utf-8') as fh:
+        fz = json.load(fh)['features']
+    sfha = unary_union([shape(x['geometry']) for x in fz if x['properties']['sfha']])
+    anyz = unary_union([shape(x['geometry']) for x in fz])
     feats = []
     for k, p in PROJECTS.items():
         f = found[k]
-        g = transform(to_wgs, unary_union(f['geoms'])).simplify(0.00003, preserve_topology=True)
+        full = transform(to_wgs, unary_union(f['geoms']))
+        g = full.simplify(0.00003, preserve_topology=True)
+        flood_1pct = round(100 * full.intersection(sfha).area / full.area, 1)
+        flood_any = round(100 * full.intersection(anyz).area / full.area, 1)
         props = {k2: p[k2] for k2 in ('name', 'kind', 'developer', 'status', 'land', 'links')}
         props.update({'id': k, 'accounts': len(f['ids']), 'acres': round(f['acres'], 1),
-                      'market_value': round(f['market']), 'as_of': AS_OF})
+                      'market_value': round(f['market']), 'as_of': AS_OF,
+                      'flood_1pct_share': flood_1pct, 'flood_any_share': flood_any})
         feats.append({'type': 'Feature', 'properties': props, 'geometry': rounded(clean(g))})
     meta = {'source': 'Cameron Appraisal District GIS parcel export (September 2026)',
             'source_url': 'https://www.cameroncad.org/cad/exports/GIS/parcels_public.zip',
@@ -187,7 +197,8 @@ def main():
         print(out, f'{os.path.getsize(out) / 1e3:.0f} KB')
     for ft in proj['features']:
         p = ft['properties']
-        print(f"  {p['name']}: {p['accounts']} accounts, {p['acres']:,} acres, ${p['market_value']:,}")
+        print(f"  {p['name']}: {p['accounts']} accounts, {p['acres']:,} acres, ${p['market_value']:,}, "
+              f"{p['flood_1pct_share']}% in the 1% flood zone ({p['flood_any_share']}% in 1% or 0.2%)")
     print('  districts:', [ft['properties']['district_id'] for ft in dist['features']])
 
 

@@ -517,6 +517,10 @@
         section(esc(p.kind), row('Developer', esc(p.developer)) +
           row('Land in appraisal records', p.acres.toLocaleString() + ' acres') +
           row('Accounts', p.accounts.toLocaleString()) + row('Appraised market value', money(p.market_value))) +
+        (p.flood_1pct_share != null ? section('Flood exposure (FEMA)',
+          row('In the 1% (\u201c100-year\u201d) flood zone', p.flood_1pct_share + '% of the land', 'color:var(--accent);font-weight:600;') +
+          row('In the 1% or 0.2% zones', p.flood_any_share + '%') +
+          note('Share of the parcel area shown, against FEMA\u2019s effective flood maps. Not an official determination for any structure.')) : '') +
         section('Status (as of ' + esc(p.as_of) + ')', '<p class="info-text">' + esc(p.status) + '</p>') +
         section('', note(esc(p.land) + ' Appraised values are for property tax and can be far below construction cost.') + note(links));
     },
